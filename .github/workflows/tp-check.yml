@@ -21,5 +21,14 @@ jobs:
       - run: pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
       - run: pip install 'numpy<2' pytest packaging
       - run: python -m pytest -o addopts="" -q tests/nanoset/test_tp_loader.py
-      - run: pip install 'datasets==3.6.0' 'transformers==4.52.4' dacite pyyaml torchtyping datatrove numba
-      - run: python -c 'from nanotron.data.tokenized_bytes import get_tb_dataloader'
+      - run: pip install 'datasets==3.6.0' 'transformers==4.52.4' dacite pyyaml torchtyping datatrove numba einops psutil
+      - name: CPU loader integration with unavailable FlashAttention imports stubbed
+        run: |
+          mkdir -p cpu_only/flash_attn
+          echo '__version__ = "0.0.0"' > cpu_only/flash_attn/__init__.py
+          cat > cpu_only/flash_attn/flash_attn_interface.py <<'PY'
+          def _flash_attn_varlen_forward(*args, **kwargs):
+              raise AssertionError("GPU kernel called in CPU data loader test")
+          _flash_attn_varlen_backward = _flash_attn_varlen_forward
+          PY
+          PYTHONPATH=src:cpu_only python -m pytest -o addopts="" -q tests/nanoset/test_tp_loader.py -k tokenized --tb=short
