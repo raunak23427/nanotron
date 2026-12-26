@@ -21,7 +21,7 @@ jobs:
       - run: pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
       - run: pip install 'numpy<2' pytest packaging
       - run: python -m pytest -o addopts="" -q tests/nanoset/test_tp_loader.py
-      - run: pip install 'datasets==3.6.0' 'transformers==4.52.4' dacite pyyaml torchtyping datatrove numba einops psutil
+      - run: pip install 'datasets==3.6.0' 'transformers==4.52.4' dacite pyyaml torchtyping datatrove numba einops psutil triton==3.4.0
       - name: CPU loader integration with unavailable FlashAttention imports stubbed
         run: |
           mkdir -p cpu_only/flash_attn
@@ -32,3 +32,4 @@ jobs:
           _flash_attn_varlen_backward = _flash_attn_varlen_forward
           PY
           PYTHONPATH=src:cpu_only python -m pytest -o addopts="" -q tests/nanoset/test_tp_loader.py -k tokenized --tb=short
+
