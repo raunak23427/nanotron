@@ -1,0 +1,25 @@
+name: TP shared memory
+on:
+  push:
+    branches: [verify/tp-batches]
+permissions:
+  contents: read
+jobs:
+  gloo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: src
+      OMP_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - run: pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install 'numpy<2' pytest packaging
+      - run: python -m pytest -o addopts="" -q tests/nanoset/test_tp_loader.py
+      - run: pip install 'datasets==3.6.0' 'transformers==4.52.4' dacite pyyaml torchtyping datatrove numba
+      - run: python -c 'from nanotron.data.tokenized_bytes import get_tb_dataloader'
